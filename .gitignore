@@ -1,0 +1,39 @@
+# Local Python and editor files
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+
+# Operational data, exports, backups, and logs
+/data/
+/exports/
+/reports/
+/backups/
+/restore-points/
+/tmp/
+*.sqlite*
+*.db
+*.db-*
+*.csv
+*.tsv
+*.xls*
+*.ods
+*.log
+*.zip
+*.7z
+
+# Local configuration, credentials, and deployment certificates
+.env
+.env.*
+*.local
+*.key
+*.pem
+*.cer
+*.crt
+*.pfx
+*.p12
+workbook-path.txt
+gateway-origin.txt
+settings.local.json
