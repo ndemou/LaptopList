@@ -31,3 +31,10 @@ def address_domain(value):
 
 def country_for_upn(value):
     return COUNTRIES_BY_DOMAIN.get(address_domain(value), "")
+
+
+ADDRESS = re.compile(r"[^@\s,;<>]+@[^@\s,;<>]+")
+EXCEPTIONS = CONFIG.get("name_rule_exceptions", [])
+if not isinstance(EXCEPTIONS, list) or not all(isinstance(upn, str) and ADDRESS.fullmatch(upn) for upn in EXCEPTIONS):
+    raise ValueError("name_rule_exceptions must be a list of UPN addresses.")
+NAME_RULE_EXCEPTIONS = frozenset(upn.casefold() for upn in EXCEPTIONS)

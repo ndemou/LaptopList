@@ -2,7 +2,7 @@
 import json
 import sqlite3
 from settings import UPN_DOMAINS
-from validation import CITIES, STATES, Fleet, laptop_findings, person_findings, cpu_class, capacity_label, hardware_highlights
+from validation import CITIES, STATES, Fleet, asset_sort_key, laptop_findings, person_findings, cpu_class, capacity_label, hardware_highlights
 from datetime import datetime, timedelta, timezone
 
 LEGACY_RETIREMENT = ("DISPOSAL", "DISPOSED")
@@ -123,7 +123,7 @@ def hardware_defaults(db, actor):
 
 def overview(db, actor):
     people = {r["id"]:dict(r) for r in db.execute("SELECT * FROM local_person ORDER BY last,first,upn")}
-    laptops = [dict(r) for r in db.execute("SELECT * FROM local_laptop ORDER BY hostname")]
+    laptops = sorted((dict(r) for r in db.execute("SELECT * FROM local_laptop")), key=lambda a: asset_sort_key(a["hostname"]))
     for p in people.values():
         p.update(profile_fields=profile_fields(p["employment"]),ad_managed=p["employment"]=="Employee",
                  classification_choices=("Unverified","Non-employee") if p["employment"]=="Unverified" else (),

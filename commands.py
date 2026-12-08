@@ -3,7 +3,7 @@ import json
 import re
 import sqlite3
 import uuid
-from validation import Fleet, laptop_findings, person_findings, serial_key
+from validation import COUNTRY_ADJECTIVES, COUNTRY_NAMES, Fleet, laptop_findings, person_findings, serial_key
 from bi import inputs as planning_inputs
 from settings import EXTRA_EMAIL_DOMAIN, UPN_DOMAINS, address_domain, country_for_upn
 from inventory import LEGACY_RETIREMENT, canonical_status, ADD_CONTACT_PHONE, COUNTRY_SCHEMA, SCHEMA, initialize, CITIES, HARDWARE, LABEL, LAPTOP, PERSON, STATES, compact, display, hardware_defaults, now, profile_fields, record
@@ -37,8 +37,11 @@ def string(value):
 
 def address(value, domains):
     value=string(value).lower()
+    expected=" or ".join("@"+d for d in domains)
+    if not value:
+        raise ValueError(f"No address was entered. Enter one ending in {expected}.")
     if address_domain(value) not in domains:
-        raise ValueError("Enter an email ending in " + " or ".join("@"+d for d in domains) + ".")
+        raise ValueError(f"'{value}' is not an address ending in {expected}, so it cannot be stored here. (Hint: check the spelling and the domain.)")
     return value
 
 
@@ -107,6 +110,9 @@ def person(db,op,data,actor,source):
     fields(data,(*PERSON,"target","revision","note","acknowledge"))
     values={k:old.get(k,"") for k in PERSON}
     values.update({k:string(v) for k,v in data.items() if k in PERSON and k!="emails"})
+    other=country_for_upn(values["upn"])
+    if other and other!=db.country:
+        raise ValueError(f"{values['upn']} is a {COUNTRY_ADJECTIVES[other]} address, but this workspace is {COUNTRY_NAMES[db.country]}. (Hint: create this person in the {COUNTRY_NAMES[other]} workspace.)")
     values["upn"]=address(values["upn"],(UPN_DOMAINS[db.country],))
     if not old:
         values["employment"]=data.get("employment","Non-employee")
@@ -173,7 +179,7 @@ def laptop(db,op,data,actor,source):
         if isinstance(target,str) and target:
             holder=db.execute("SELECT id FROM person WHERE upn=?",(target,)).fetchone()
             if not holder:
-                raise ValueError("No person has that UPN. Complete their profile in their own country first.")
+                raise ValueError(f"No person with the UPN {target} exists in the database, so the laptop cannot be assigned to them. (Hint: create or import this person first, in their own country.)")
             vals["assignee"]=holder["id"]
         else:
             vals["assignee"]=record(db,"person",target)["id"] if target else None

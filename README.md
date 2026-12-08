@@ -23,7 +23,7 @@ The defaults use reserved example domains. To use your organization’s domains,
 }
 ```
 
-Set `data_dir` in the same file to keep the default database and workbook path file in a different directory. Set `LAPTOPLIST_CONFIG` to an unused path to run the test suite with the example defaults.
+Set `name_rule_exceptions` to a list of UPN addresses that the name check should not flag. Set `data_dir` in the same file to keep the default database and workbook path file in a different directory. Set `LAPTOPLIST_CONFIG` to an unused path to run the test suite with the example defaults.
 
 ## Load and review data
 
